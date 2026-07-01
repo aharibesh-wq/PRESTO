@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة موظفي فريق عمليات بريستو PRESTO | Operations Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        body { 
+            background-color: #0b0705; 
+            color: #f4f4f5; 
+            padding: 25px; 
+            font-family: 'Tajawal', 'Plus Jakarta Sans', sans-serif;
+            /* تحديث الخلفية لتتناسب مع تدرج لون اللوقو البرتقالي والأسود */
+            background-image: radial-gradient(circle at 50% 0%, #3d1b04 0%, #0b0705 70%); 
+            background-attachment: fixed;
+        }
+        .dashboard-container { 
+            max-width: 1600px; 
+            margin: 0 auto; 
+        }
+
+        /* الهيدر الرئيسي للمنظومة */
+        .main-header {
+            background: rgba(24, 20, 18, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            /* حدود متناسقة مع لون بريستو */
+            border: 1px solid rgba(249, 115, 22, 0.2);
+            color: white; 
+            padding: 20px 25px; 
+            border-radius: 16px;
+            margin-bottom: 25px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 15px; 
+        }
+        .logo-img {
+            height: 55px;
+            width: auto;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .title-text {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .main-header h1 { 
+            font-size: 24px; 
+            font-weight: 700;
+            /* وهج برتقالي خفيف متناسق */
+            text-shadow: 0 0 10px rgba(249, 115, 22, 0.4);
+        }
+        .main-header .en-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #a1a1aa;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        
+        /* الساعة الرقمية */
+        .live-clock-box {
+            text-align: left;
+            font-family: 'Plus Jakarta Sans', 'Tajawal', sans-serif;
+        }
+        #live-date {
+            font-size: 12px;
+            color: #a1a1aa;
+            margin-bottom: 2px;
+        }
+        #live-time {
+            font-size: 18px;
+            font-weight: 700;
+            /* توحيد لون الساعة مع هوية اللوقو */
+            color: #ff781f;
+            text-shadow: 0 0 10px rgba(255, 120, 31, 0.4);
+        }
+
+        /* قسم البطاقات الإحصائية الإجمالية الكاملة لكل فريق */
+        .kpi-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+        .kpi-card {
+            background: rgba(34, 25, 20, 0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; width: 4px; height: 100%;
+        }
+        /* تدرجات البرتقالي والذهبي والبني المتناسقة مع اللوقو للبطاقات */
+        .kpi-card.chat-card::before { background: #ea580c; }
+        .kpi-card.wizard-card::before { background: #f97316; }
+        .kpi-card.crm-card::before { background: #fb923c; }
+        .kpi-card.monitor-card::before { background: #fdba74; }
+        .kpi-card.active-card::before { background: #ff781f; }
+
+        .kpi-card-info h3 {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .kpi-card-info .count-num {
+            font-size: 28px;
+            font-weight: 700;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #ffffff;
+        }
+        .kpi-card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        /* أيقونات متدرجة متناسقة مع اللوقو */
+        .chat-card .kpi-card-icon { background: rgba(234, 88, 12, 0.1); color: #ea580c; }
+        .wizard-card .kpi-card-icon { background: rgba(249, 115, 22, 0.1); color: #f97316; }
+        .crm-card .kpi-card-icon { background: rgba(251, 146, 60, 0.1); color: #fb923c; }
+        .monitor-card .kpi-card-icon { background: rgba(253, 186, 116, 0.1); color: #fdba74; }
+        .active-card .kpi-card-icon { background: rgba(255, 120, 31, 0.1); color: #ff781f; }
+
+        /* أقسام جداول الفرق */
+        .team-schedule-section { 
+            background: rgba(26, 18, 14, 0.6); 
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 25px; 
+            border-radius: 16px; 
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            margin-bottom: 35px; 
+            box-shadow: 0 4px 25px rgba(0,0,0,0.5);
+        }
+        
+        .team-title { 
+            background: rgba(43, 24, 12, 0.5);
+            border: 1px solid rgba(249, 115, 22, 0.2);
+            color: white; 
+            padding: 14px 20px; 
+            border-radius: 10px; 
+            font-size: 16px; 
+            margin-bottom: 20px; 
+            font-weight: 700; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            border-right: 5px solid #ff781f; /* خط برتقالي جانبي مقتبس من اللوقو */
+        }
+        
+        .table-responsive { 
+            overflow-x: auto; 
+            border-radius: 8px;
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            font-size: 13px; 
+            text-align: center; 
+        }
+        th, td { 
+            padding: 14px 10px; 
+            border: 1px solid rgba(255, 255, 255, 0.02); 
+        }
+        th { 
+            background: rgba(38, 28, 22, 0.6); 
+            color: #d1d5db; 
+            font-weight: 700; 
+            font-size: 12px;
+        }
+        
+        .td-name { 
+            text-align: right; 
+            font-weight: 500; 
+            background: rgba(28, 20, 16, 0.4); 
+            padding-right: 15px; 
+            width: 380px; 
+            color: #f3f4f6;
+            border-left: 2px solid rgba(249, 115, 22, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* شارات الـ PC الملونة فئوياً بما يتناسب مع بريستو */
+        .pc-badge {
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .chat-pc {
+            background: rgba(249, 115, 22, 0.12);
+            color: #ff9d5c;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+        .chat-spec-pc {
+            background: rgba(251, 146, 60, 0.12); 
+            color: #fdba74; 
+            border: 1px solid rgba(251, 146, 60, 0.3);
+        }
+        .wizard-pc {
+            background: rgba(234, 88, 12, 0.12);
+            color: #f97316;
+            border: 1px solid rgba(234, 88, 12, 0.3);
+        }
+        .crm-pc {
+            background: rgba(253, 186, 116, 0.12);
+            color: #ffedd5;
+            border: 1px solid rgba(253, 186, 116, 0.3);
+        }
+        .active-pc {
+            background: rgba(255, 120, 31, 0.15);
+            color: #ff944d;
+            border: 1px solid rgba(255, 120, 31, 0.35);
+        }
+        
+        /* نظام التدرج اللوني للورديات مقتبس بالكامل من تدرجات لون اللوقو (من الفاتح الرمادي إلى البرتقالي الناري الداكن) */
+        /* 1. الوردية المبكرة جداً */
+        .v-early {
+            background: rgba(254, 215, 170, 0.06);
+            color: #ffedd5;
+            border: 1px solid rgba(254, 215, 170, 0.2);
+        }
+        /* 2. الوردية النهارية المتوسطة */
+        .v-mid {
+            background: rgba(253, 186, 116, 0.1);
+            color: #fdba74;
+            border: 1px solid rgba(253, 186, 116, 0.2);
+        }
+        /* 3. الوردية المسائية */
+        .v-bright {
+            background: rgba(249, 115, 22, 0.12);
+            color: #ff9244;
+            border: 1px solid rgba(249, 115, 22, 0.25);
+        }
+        /* 4. الوردية الليلية والأخيرة */
+        .v-dark {
+            background: rgba(234, 88, 12, 0.18);
+            color: #ff781f;
+            border: 1px solid rgba(234, 88, 12, 0.4);
+            font-weight: 700;
+        }
+
+        /* تنسيق الإجازات الافتراضي السليم */
+        .shift-off { 
+            background: rgba(239, 68, 68, 0.04); 
+            color: #f87171; 
+            padding: 5px 12px; 
+            border-radius: 6px; 
+            font-weight: 500; 
+            border: 1px solid rgba(239, 68, 68, 0.1);
+            opacity: 0.6;
+        }
+        
+        .shift-time {
+            padding: 5px 12px; 
+            border-radius: 6px; 
+            font-weight: 600; 
+            direction: ltr; 
+            display: inline-block;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        
+        /* تأثير التمرير بلون اللوقو */
+        tr:hover td { 
+            background: rgba(249, 115, 22, 0.05) !important;
+        }
+        
+        /* تلوين الصف الإجمالي بما يتوافق مع الخلفية الجديدة */
+        .total-row { 
+            background: rgba(43, 24, 12, 0.6) !important; 
+            font-weight: 700; 
+            color: #ffedd5;
+            border-top: 2px solid #ea580c;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <div class="main-header">
+            <div class="brand-area">
+                <img src="1.WEBP" alt="Presto Logo" class="logo-img">
+                <div class="title-text">
+                    <h1>مموظفي فريق عمليات بريستو</h1>
+                    <div class="en-title">PRESTO Operations Management </div>
+                </div>
+            </div>
+            <div class="live-clock-box">
+                <div id="live-date">---</div>
+                <div id="live-time">00:00:00</div>
+            </div>
+        </div>
+
+        <div class="kpi-cards-grid">
+            <div class="kpi-card chat-card">
+                <div class="kpi-card-info">
+                    <h3>فريق المحادثات | CHAT TEAM</h3>
+                    <div class="count-num">43</div>
+                </div>
+                <div class="kpi-card-icon"><i class="fa-solid fa-comments"></i></div>
+            </div>
+            
+            <div class="kpi-card wizard-card">
+                <div class="kpi-card-info">
+                    <h3>فريق الدعم الفني | WIZARD TEAM</h3>
+                    <div class="count-num">13</div>
+                </div>
+                <div class="kpi-card-icon"><i class="fa-solid fa-magic"></i></div>
+            </div>
+            
+            <div class="kpi-card crm-card">
+                <div class="kpi-card-info">
+                    <h3>فريق علاقات العملاء | CRM TEAM</h3>
+                    <div class="count-num">5</div>
+                </div>
+                <div class="kpi-card-icon"><i class="fa-solid fa-headset"></i></div>
+            </div>
+            
+            <div class="kpi-card monitor-card">
+                <div class="kpi-card-info">
+                    <h3>فريق المراقبة | MONITOR TEAM</h3>
+                    <div class="count-num">6</div>
+                </div>
+                <div class="kpi-card-icon"><i class="fa-solid fa-desktop"></i></div>
+            </div>
+
+            <div class="kpi-card active-card">
+                <div class="kpi-card-info">
+                    <h3>فريق أكتيف | ACTIVE TEAM</h3>
+                    <div class="count-num">8</div>
+                </div>
+                <div class="kpi-card-icon"><i class="fa-solid fa-bolt"></i></div>
+            </div>
+        </div>
+
+        <div class="team-schedule-section">
+            <div class="team-title">
+                <span><i class="fa-solid fa-comments"></i> CHAT TEAM (43)</span>
+                <span></span>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align: right;">اسم الوكيل ورقم الجهاز (Agent & PC)</th>
+                            <th>الإثنين</th><th>الثلاثاء</th><th>الأربعاء</th><th>الخميس</th><th>الجمعة</th><th>السبت</th><th>الأحد</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="td-name"><span>Ziyad Rajab Faraj Abdullah</span><span class="pc-badge chat-pc">PC 37</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td></tr>
+                        <tr><td class="td-name"><span>Mohab Youssef Hussein Jaballah</span><span class="pc-badge chat-pc">PC 42</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td></tr>
+                        <tr><td class="td-name"><span>Ahmed Abdel Baset Mostafa Ghabaga</span><span class="pc-badge chat-pc">PC 43</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-early">08:00–15:00</span></td></tr>
+                        <tr><td class="td-name"><span>Mokhtar Faisal Al-Mokhtar Sweidan</span><span class="pc-badge chat-pc">PC 44</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-off">OFF</span></td></tr>
+                        <tr><td class="td-name"><span>Hamza Amer Abdelsalam Hariz</span><span class="pc-badge chat-pc">PC 45</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td></tr>
+                        <tr><td class="td-name"><span>Ziyad Abdel Ghani Mohamed Al-Abani</span><span class="pc-badge chat-pc">PC 46</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td></tr>
+                        <tr><td class="td-name"><span>Ashraf Abdel Majeed Abdullah Al-Fazzani</span><span class="pc-badge chat-pc">PC 38</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td></tr>
+                        
+                        <tr><td class="td-name"><span>Buthaina Mahmoud Mohamed Al-Bourawi</span><span class="pc-badge chat-spec-pc">PC 1</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td></tr>
+                        <tr><td class="td-name"><span>Ritaj Adel Hussein Shalabi</span><span class="pc-badge chat-spec-pc">PC 5</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td></tr>
+                        <tr><td class="td-name"><span>Israa Jumaa Miftah Qotb</span><span class="pc-badge chat-spec-pc">PC 2</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td></tr>
+                        <tr><td class="td-name"><span>Rowaida Salah El-Din Al-Ayana</span><span class="pc-badge chat-spec-pc">PC 3</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td></tr>
+                        <tr><td class="td-name"><span>Waad Abdel Majeed Bashir Al-Hajj Ali</span><span class="pc-badge chat-spec-pc">PC 4</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td></tr>
+                        
+                        <tr><td class="td-name"><span>Hammam Mokhtar Ahmed Al-Maawi</span><span class="pc-badge chat-pc">PC 39</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td></tr>
+                        <tr><td class="td-name"><span>Taha Al-Hadi Ali Hedoud</span><span class="pc-badge chat-pc">PC 40</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td></tr>
+                        <tr><td class="td-name"><span>Osama Mohamed Omran Abu Janah</span><span class="pc-badge chat-pc">PC 41</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td></tr>
+                        <tr><td class="td-name"><span>Abdel Rahim Naser Nashnoush</span><span class="pc-badge chat-pc">PC 32</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td></tr>
+                        <tr><td class="td-name"><span>Ahmed Mohamed Ali Al-Azmerli</span><span class="pc-badge chat-pc">PC 33</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td></tr>
+                        <tr><td class="td-name"><span>Muadh Abdel Latif Mohamed Al-Jehani</span><span class="pc-badge chat-pc">PC 34</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td></tr>
+                        <tr><td class="td-name"><span>Ayoub Ahmed Al-Dhawi Al-Haneen</span><span class="pc-badge chat-pc">PC 35</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td></tr>
+                        <tr><td class="td-name"><span>Abdel Muhaimin Abdelsalam Salem Raihan</span><span class="pc-badge chat-pc">PC 36</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td></tr>
+                        <tr><td class="td-name"><span>Laith Abdel Baset Mahfouz Farhat</span><span class="pc-badge chat-pc">PC 31</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td></tr>
+                        
+                        <tr><td class="td-name"><span>Ahmed Mostafa Mhamed Zahloul</span><span class="pc-badge chat-pc">PC 42</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td></tr>
+                        <tr><td class="td-name"><span>Mohamed Bashir Mohamed Ahmed</span><span class="pc-badge chat-pc">PC 43</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td></tr>
+                        <tr><td class="td-name"><span>Ahmed Abdel Latif Al-Bashir Al-Tounsi</span><span class="pc-badge chat-pc">PC 44</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td></tr>
+                        <tr><td class="td-name"><span>Abdel Hamid Salem Mohamed Al-Harati</span><span class="pc-badge chat-pc">PC 45</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-off">OFF</span></td></tr>
+                        <tr><td class="td-name"><span>Siraj Nour El-Din Salim Abu Bakr</span><span class="pc-badge chat-pc">PC 46</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td></tr>
+                        <tr><td class="td-name"><span>Elias Nour El-Din Al-Ghamati</span><span class="pc-badge chat-pc">PC 37</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-off">OFF</span></td></tr>
+                        <tr><td class="td-name"><span>Iyad Mostafa Al-Shaibani Misbah</span><span class="pc-badge chat-pc">PC 38</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td></tr>
+                        <tr><td class="td-name"><span>Abdel Moez Mohamed Miloud Masoud</span><span class="pc-badge chat-pc">PC 28</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td></tr>
+                        <tr><td class="td-name"><span>Ahmed Mohamed Mohamed Hamedi</span><span class="pc-badge chat-pc">PC 30</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td></tr>
+                        
+                        <tr><td class="td-name"><span>Ali Imbarak Ali Al-Ghamati</span><span class="pc-badge chat-pc">PC 39</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td></tr>
+                        <tr><td class="td-name"><span>Abdullah Al-Suwaib</span><span class="pc-badge chat-pc">PC 40</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td></tr>
+                        <tr><td class="td-name"><span>Ahmed Mohamed Saad Badriha</span><span class="pc-badge chat-pc">PC 41</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td></tr>
+                        <tr><td class="td-name"><span>Islam Adel Ammar Abu Sitta</span><span class="pc-badge chat-pc">PC 33</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td></tr>
+                        <tr><td class="td-name"><span>Adam Magdi Al-Hadhiri</span><span class="pc-badge chat-pc">PC 34</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td></tr>
+                        <tr><td class="td-name"><span>Hossam Ali Al-Ghariani</span><span class="pc-badge chat-pc">PC 35</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td></tr>
+                        <tr><td class="td-name"><span>Taha Muawiya bin Gheshir</span><span class="pc-badge chat-pc">PC 36</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-off">OFF</span></td></tr>
+                        
+                        <tr><td class="td-name"><span>Akram Ali Talib</span><span class="pc-badge chat-pc">PC 31</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td></tr>
+                        <tr><td class="td-name"><span>Mohamed Abdel Baset Miftah Al-Lafi</span><span class="pc-badge chat-pc">PC 32</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td></tr>
+                        <tr><td class="td-name"><span>Elias Kamal Salem Al-Hayo</span><span class="pc-badge chat-pc">PC 29</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td></tr>
+                        <tr><td class="td-name"><span>Elias Nour El-Din Al-Ghamati (Shift 2)</span><span class="pc-badge chat-pc">PC 37</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td></tr>
+                        <tr><td class="td-name"><span>Anas Salem Mhamed Al-Boulati</span><span class="pc-badge chat-pc">PC 42</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td></tr>
+                        <tr><td class="td-name"><span>Hisham Hafedh Dhaw Fleit</span><span class="pc-badge chat-pc">PC 43</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-off">OFF</span></td></tr>
+                        
+                        <tr class="total-row">
+                            <td style="text-align: right;"><i class="fa-solid fa-calculator"></i> العدد الكلي اليومي لحضور (Chat)</td>
+                            <td>37</td><td>37</td><td>37</td><td>37</td><td>29</td><td>37</td><td>37</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="team-schedule-section">
+            <div class="team-title" style="background: rgba(43, 24, 12, 0.4); border-right-color: #f97316; border: 1px solid rgba(249, 115, 22, 0.2);">
+                <span><i class="fa-solid fa-magic"></i> WIZARD TEAM (13)</span>
+                <span></span>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align: right;">اسم الموظف ورقم الجهاز (Agent & PC)</th>
+                            <th>الإثنين</th><th>الثلاثاء</th><th>الأربعاء</th><th>الخميس</th><th>الجمعة</th><th>السبت</th><th>الأحد</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="td-name"><span>Mohamed Misbah Al-Qahmasi</span><span class="pc-badge wizard-pc">PC 23</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td></tr>
+                        <tr><td class="td-name"><span>Ahmed Miftah Omar Mhamed</span><span class="pc-badge wizard-pc">PC 18</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td></tr>
+                        <tr><td class="td-name"><span>Mohamed Ahmed Ashour Al-Turki</span><span class="pc-badge wizard-pc">PC 19</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-off">OFF</span></td></tr>
+                        <tr><td class="td-name"><span>Abdel Rahman Salah Mohamed Qadoura</span><span class="pc-badge wizard-pc">PC 20</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td></tr>
+                        <tr><td class="td-name"><span>Khaled Taha Issa Al-Jazwi</span><span class="pc-badge wizard-pc">PC 24</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td></tr>
+                        <tr><td class="td-name"><span>Abdel Haq Salem Rajab Hareebish</span><span class="pc-badge wizard-pc">PC 26</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td></tr>
+                        <tr><td class="td-name"><span>Mohamed Mohamed Belqasim</span><span class="pc-badge wizard-pc">PC 21</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td></tr>
+                        <tr><td class="td-name"><span>Mohamed Salem Al-Sadiq Al-Shareef</span><span class="pc-badge wizard-pc">PC 4</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-off">OFF</span></td></tr>
+                        <tr><td class="td-name"><span>Hamza Abdelsalam Mohamed Salama</span><span class="pc-badge wizard-pc">PC 1</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td></tr>
+                        <tr><td class="td-name"><span>Mahmoud Abu Al-Qasim Mohamed Fernana</span><span class="pc-badge wizard-pc">PC 7</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td></tr>
+                        <tr><td class="td-name"><span>Safwan Margham</span><span class="pc-badge wizard-pc">PC 2</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td></tr>
+                        <tr><td class="td-name"><span>Abdel Rahman Issa Ibrahim Al-Madani</span><span class="pc-badge wizard-pc">PC 3</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td></tr>
+                        
+                        <tr class="total-row" style="background: rgba(43, 24, 12, 0.6) !important; color: #ffedd5; border-top-color: #ea580c;">
+                            <td style="text-align: right;"><i class="fa-solid fa-calculator"></i> العدد الكلي اليومي لحضور (Wizard)</td>
+                            <td>10</td><td>11</td><td>10</td><td>9</td><td>10</td><td>10</td><td>10</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="team-schedule-section">
+            <div class="team-title" style="background: rgba(43, 24, 12, 0.4); border-right-color: #fb923c; border: 1px solid rgba(251, 146, 60, 0.2);">
+                <span><i class="fa-solid fa-headset"></i> CRM TEAM (5)</span>
+                <span></span>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align: right;">اسم الموظف ورقم الجهاز (Agent & PC)</th>
+                            <th>الإثنين</th><th>الثلاثاء</th><th>الأربعاء</th><th>الخميس</th><th>الجمعة</th><th>السبت</th><th>الأحد</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="td-name"><span>Abdel Hakim Salah El-Din Al-Jehani</span><span class="pc-badge crm-pc">PC 9</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">10:00–17:00</span></td><td><span class="shift-time v-mid">10:00–17:00</span></td><td><span class="shift-time v-mid">10:00–17:00</span></td><td><span class="shift-time v-mid">10:00–17:00</span></td><td><span class="shift-time v-mid">10:00–17:00</span></td><td><span class="shift-time v-mid">10:00–17:00</span></td></tr>
+                        <tr><td class="td-name"><span>Al-Hashemi Mostafa Al-Hashemi Al-Kateb</span><span class="pc-badge crm-pc">PC 13</span></td><td><span class="shift-time v-mid">10:00–17:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">10:00–17:00</span></td><td><span class="shift-time v-mid">10:00–17:00</span></td><td><span class="shift-time v-mid">10:00–17:00</span></td><td><span class="shift-time v-mid">10:00–17:00</span></td><td><span class="shift-time v-mid">10:00–17:00</span></td></tr>
+                        <tr><td class="td-name"><span>Anas Fawzi Mostafa Bakeer</span><span class="pc-badge crm-pc">PC 10</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td></tr>
+                        <tr><td class="td-name"><span>Bashir Tariq Bashir Kashoukh</span><span class="pc-badge crm-pc">PC 11</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td></tr>
+                        <tr><td class="td-name"><span>Osama Muammar Ramadan Al-Arifi</span><span class="pc-badge crm-pc">PC 14</span></td><td><span class="shift-time v-bright">16:00–22:00</span></td><td><span class="shift-time v-bright">16:00–22:00</span></td><td><span class="shift-time v-bright">16:00–22:00</span></td><td><span class="shift-time v-bright">16:00–22:00</span></td><td><span class="shift-time v-bright">16:00–22:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">16:00–22:00</span></td></tr>
+                        
+                        <tr class="total-row" style="background: rgba(43, 24, 12, 0.6) !important; color: #ffedd5; border-top-color: #f97316;">
+                            <td style="text-align: right;"><i class="fa-solid fa-calculator"></i> العدد الكلي اليومي لحضور (CRM)</td>
+                            <td>4</td><td>4</td><td>4</td><td>4</td><td>5</td><td>4</td><td>5</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="team-schedule-section">
+            <div class="team-title" style="background: rgba(43, 24, 12, 0.4); border-right-color: #fdba74; border: 1px solid rgba(253, 186, 116, 0.2);">
+                <span><i class="fa-solid fa-desktop"></i> MONITOR TEAM (6)</span>
+                <span></span>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align: right;">اسم الموظف ورقم الجهاز (Agent & PC)</th>
+                            <th>الإثنين</th><th>الثلاثاء</th><th>الأربعاء</th><th>الخميس</th><th>الجمعة</th><th>السبت</th><th>الأحد</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="td-name"><span>Mohamed Ali Salem Al-Shwerif</span><span class="pc-badge chat-pc">PC (IN)</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td></tr>
+                        <tr><td class="td-name"><span>Al-Mutasim Billah Naser Mohamed Al-Tamtam</span><span class="pc-badge chat-pc">PC (IN)</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td></tr>
+                        <tr><td class="td-name"><span>Bashir Ali Abdel Rahman Hamed</span><span class="pc-badge chat-pc">PC (IN)</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td></tr>
+                        <tr><td class="td-name"><span>Mohamed Al-Sayed Douma Margham</span><span class="pc-badge chat-pc">PC (IN)</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td></tr>
+                        <tr><td class="td-name"><span>Abdel Rahman Al-Bashir Mohamed Al-Teer</span><span class="pc-badge chat-pc">PC 5</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-bright">15:00–22:00</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-off">OFF</span></td></tr>
+                        <tr><td class="td-name"><span>Ahmed Mohamed Ramadan Mohamed</span><span class="pc-badge chat-pc">PC (6)</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td></tr>
+                        
+                        <tr class="total-row">
+                            <td style="text-align: right;"><i class="fa-solid fa-calculator"></i> العدد الكلي اليومي لحضور (Monitor)</td>
+                            <td>5</td><td>5</td><td>5</td><td>6</td><td>5</td><td>5</td><td>5</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="team-schedule-section">
+            <div class="team-title" style="background: rgba(43, 24, 12, 0.4); border-right-color: #ff781f; border: 1px solid rgba(255, 120, 31, 0.2);">
+                <span><i class="fa-solid fa-bolt"></i> ACTIVE TEAM (8)</span>
+                <span></span>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align: right;">اسم الموظف ورقم الجهاز (Agent & PC)</th>
+                            <th>الإثنين</th><th>الثلاثاء</th><th>الأربعاء</th><th>الخميس</th><th>الجمعة</th><th>السبت</th><th>الأحد</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="td-name"><span>Ahmed Miftah Omar Mhamed</span><span class="pc-badge active-pc">ACT</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td></tr>
+                        <tr><td class="td-name"><span>Mohamed Ahmed Ashour Al-Turki</span><span class="pc-badge active-pc">ACT</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-time v-early">08:00–15:00</span></td><td><span class="shift-off">OFF</span></td></tr>
+                        <tr><td class="td-name"><span>Abdel Rahman Salah Mohamed Qadoura</span><span class="pc-badge active-pc">ACT</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td><td><span class="shift-time v-mid">09:00–16:00</span></td></tr>
+                        <tr><td class="td-name"><span>Mohamed Mohamed Belqasim</span><span class="pc-badge active-pc">ACT</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td><td><span class="shift-time v-mid">12:00–19:00</span></td></tr>
+                        <tr><td class="td-name"><span>Mohieddin Omran Abdel Majeed bin Issa</span><span class="pc-badge active-pc">ACT</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td><td><span class="shift-time v-dark">19:00–02:00</span></td></tr>
+                        <tr><td class="td-name"><span>Hamza Abdelsalam Mohamed Salama</span><span class="pc-badge active-pc">ACT</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td><td><span class="shift-time v-bright">16:00–23:00</span></td></tr>
+                        <tr><td class="td-name"><span>Safwan Margham</span><span class="pc-badge active-pc">ACT</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td></tr>
+                        <tr><td class="td-name"><span>Abdel Rahman Issa Ibrahim Al-Madani</span><span class="pc-badge active-pc">ACT</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-off">OFF</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td><td><span class="shift-time v-dark">19:30–02:30</span></td></tr>
+                        
+                        <tr class="total-row" style="background: rgba(43, 24, 12, 0.6) !important; color: #ffedd5; border-top-color: #ff781f;">
+                            <td style="text-align: right;"><i class="fa-solid fa-calculator"></i> العدد الكلي اليومي لحضور (Active)</td>
+                            <td>6</td><td>7</td><td>6</td><td>6</td><td>5</td><td>7</td><td>7</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; 
+            document.getElementById('live-time').textContent = `${hours}:${minutes}:${seconds} ${ampm}`;
+            
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateAr = now.toLocaleDateString('ar-LY', options);
+            const dateEn = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            document.getElementById('live-date').textContent = `${dateAr} | ${dateEn}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>
